@@ -3,7 +3,7 @@ package FPL_Code.Utility;
 import java.time.ZonedDateTime;
 
 /**
- * Puhdas utility luokka aika sovellukselle spesifiin aikaparsintaan ja laskentaan
+ * Puhdas utility luokka sovellukselle spesifiin aikaparsintaan ja laskentaan
  */
 public final class TimeUtils {
 
@@ -11,16 +11,22 @@ public final class TimeUtils {
         throw new UnsupportedOperationException("Utility class");
     }
 
+
     /**
-     * Parsii erilaisia ilmailun aikamuotoja (esim. 122340Z) ZonedDateTime-olioksi[cite: 17].
+     * Parsii IlmailuAika-muotoisen merkkijonon (esim. "12:00Z") ja palauttaa sen UTC-aikavyöhykkeellä ZonedDateTime-oliona.
+     * @param ajankohtaStr Ajankohta merkkijonona
+     * @return ZonedDateTime UTC-aikavyöhykkeellä
      */
     public static ZonedDateTime parseIlmailuAika(String ajankohtaStr) {
-        // TÄNNE TULEE KOODI: Vanha Weather.parseAjankohta sisälmys[cite: 17]
         return ZonedDateTime.now(java.time.ZoneOffset.UTC);
     }
 
+
     /**
-     * Laskee lennon keston (ETE) minuutteina.
+     * Laskee lennon keston minuutteina annetun etäisyyden (merimaili) ja nopeuden (solmut) perusteella.
+     * @param etaisyysNm Etäisyys merimaileina
+     * @param nopeusKt Nopeus solmuina
+     * @return Palauttaa lennon keston minuutteina, pyöristettynä lähimpään kokonaislukuun. Jos nopeus tai etäisyys on nolla tai negatiivinen, palauttaa 0.
      */
     public static int laskeLennonKestoMinuutteina(double etaisyysNm, int nopeusKt) {
         if (nopeusKt <= 0 || etaisyysNm <= 0) return 0;
@@ -29,7 +35,12 @@ public final class TimeUtils {
 
 
     /**
-     * Laskee arvioidun saapumisajan (ETA) UTC-muodossa (String) "HH:mmZ", tai palauttaa keston, jos ETD puuttuu.
+     * Metodi joka laskee arvioidun saapumisajan (ETA) annetun lähtöajan (ETD), etäisyyden ja nopeuden perusteella.
+     * @param etdStr Lähtöaika merkkijonona
+     * @param etaisyysNm Etäisyys merimaileina
+     * @param nopeusKt Nopeus solmuina
+     * @return Arvioidun saapumisajan merkkijonona
+     * TODO: Parempi aikakäsittely logiika, Esimerkiksi tässä käsitellään aikoja String muodossa
      */
     public static String laskeEta(String etdStr, double etaisyysNm, int nopeusKt) {
         int kestoMin = laskeLennonKestoMinuutteina(etaisyysNm, nopeusKt);

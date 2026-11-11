@@ -8,11 +8,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
+/**
+ * Tämä luokka on vastuussa tekoälyyn liittyvistä toiminnoista, kuten reittianalyysistä.
+ * Se käyttää ulkoista tekoälypalvelua (esim. OpenAI)
+ */
 @Service
 public class AiService {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
+
+    /**
+     * Metodi joka analysoi reittipaketin ja palauttaa analyysin tuloksen.
+     * Tämä metodi rakentaa kontekstin ja ohjeistuksen (Promptit)
+     * @param paketti Reittipaketti (DTO_Boss olio) joka sisältää kaiken reitinkannalta oleellisen datan
+     * @return Palauttaa analyysin tuloksen (LentosuunnitelmaTulos olio) joka sisältää mm. riskitason ja turvallisuushuomiot
+     */
     public LentosuunnitelmaTulos analysoiReitti(DTO_Boss paketti) {
         // 1. Rakennetaan konteksti ja ohjeistus (Promptit) luokan sisäisenä logiikkana
         String systemPrompt = "Olet kokenut lennonopettaja. Analysoi reittidata ja palauta STRICTLY JSON-muodossa: " +

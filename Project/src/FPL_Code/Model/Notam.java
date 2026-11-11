@@ -4,7 +4,8 @@ import org.locationtech.jts.geom.Geometry;
 import java.time.ZonedDateTime;
 
 /**
- * Puhdas tietoluokka NOTAM-sähkeelle.
+ * Puhdas tietomalli Notam ilmoitukselle.
+ * Ei sisällä haku tai laskentalogiikkaa
  */
 public class Notam {
 
@@ -12,7 +13,7 @@ public class Notam {
 
     private NotamType tyyppi;
     private String icao;           // Esim. EFHK tai EFIN
-    private String raakaTeksti;    // Koko sähke sellaisenaan
+    private String raakaTeksti;    // Koko (APIsta saatu) sähke sellaisenaan
     private ZonedDateTime alkaa;
     private ZonedDateTime paattyy;
 

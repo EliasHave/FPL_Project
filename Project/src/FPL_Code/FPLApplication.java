@@ -8,6 +8,10 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Pääluokka Spring Boot -sovellukselle, joka käynnistää FPL-sovelluksen.
+ * Sisältää myös konfiguraation staattisten resurssien käsittelyyn ja juuriosoitteen ohjaukseen index.html-tiedostoon.
+ */
 @SpringBootApplication
 @EnableScheduling
 public class FPLApplication {
@@ -18,12 +22,14 @@ public class FPLApplication {
     @Configuration
     public static class WebConfig implements WebMvcConfigurer {
 
+
         @Override
         public void addResourceHandlers(ResourceHandlerRegistry registry) {
             // Luetaan static-tiedostot JAR-paketin sisältä (classpath), EI kovalevyltä (file:)
             registry.addResourceHandler("/**")
                     .addResourceLocations("classpath:/static/");
         }
+
 
         @Override
         public void addViewControllers(ViewControllerRegistry registry) {

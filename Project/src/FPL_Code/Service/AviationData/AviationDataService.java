@@ -18,17 +18,18 @@ import java.util.List;
 
 /**
  * PUBLIC FACADE: Koko muun sovelluksen ainoa yhteyspiste ilmailudataan.
- * Pitää huolen päivityksistä ja komentaa package-private -cacheluokkia[cite: 7].
+ * Pitää huolen päivityksistä ja komentaa package-private -cacheluokkia.
  */
 @Service
 public class AviationDataService {
 
+    // Mistä tiedot haetaan (GCS = Google Cloud Storage)
     private static final String GCS_BASE = "https://storage.openaip.net/openaip-system-exports/";
 
     // Lista maista joista tiedot haetaan
     private static final List<String> MAAT = List.of("fi", "se", "no", "ee", "lv", "lt", "de");
 
-    // Spring injektoi nämä automaattisesti. Kukaan ulkopuolinen ei pääse näihin käsiksi!
+    // Spring injektoi nämä automaattisesti
     private final AirportCache airportCache;
     private final AirspaceCache airspaceCache;
     private final NavaidCache navaidCache;
@@ -47,12 +48,21 @@ public class AviationDataService {
                 .build();
     }
 
+
+    /**
+     * Metodi joka lataa ja karsii ilmailudatan käynnistyksen yhteydessä.
+     */
     @PostConstruct
     public void lataaAlkuData() {
         System.out.println("Aloitetaan ilmailudatan lataus ja karsinta käynnistyksessä...");
         paivitaKaikkiDatat();
     }
 
+
+    /**
+     * Metodi joka päivittää kaikki ilmailudatat (ilmatilat, lentokentät, navaidit)
+     * TODO: Tiheämpi päivitys mahdollisuus
+     */
     @Scheduled(cron = "0 0 3 * * *") // Joka yö klo 03:00
     public void paivitaKaikkiDatat() {
         System.out.println("🔄 Päivitetään ilmatilat...");
@@ -75,7 +85,7 @@ public class AviationDataService {
      * @param cache Tallennuspaikka johon sitten tallennetaan lopulliset (karsitut) Feature oliot ja jota käytetään softan keskusvarastona näille tiedoille
      */
     private void paivitaTyyppi(String tyyppi, Object cache) {
-        // Tyhjennetään cache ensin (koska jos päivitys tapahtuu yöllä, emme halua tuplia)
+        // Tyhjennetään cache ensin
         if (cache instanceof AirspaceCache c) c.tyhjennaVanhat();
         else if (cache instanceof AirportCache c) c.tyhjennaVanhat();
         else if (cache instanceof NavaidCache c) c.tyhjennaVanhat();
@@ -87,12 +97,13 @@ public class AviationDataService {
 
             if (!maanRaakaData.isEmpty()) {
                 loytyiYhtaanDataa = true;
-                // Syötetään erä Cachelle karsittavaksi
+                // Syötetään erä (oikealle) Cachelle karsittavaksi
                 if (cache instanceof AirspaceCache c) c.lisaaJaKarsiIlmatilat(maanRaakaData);
                 else if (cache instanceof AirportCache c) c.lisaaJaKarsiLentokentat(maanRaakaData);
                 else if (cache instanceof NavaidCache c) c.lisaaJaKarsiNavaidit(maanRaakaData);
             }
             // Tässä vaiheessa lenkkiä Javan Garbage Collector tuhoaa maanRaakaData-listan! (Muisti säästyy)
+            // TODO: Virheenkäsittely jos yhden maan kohdalla tiedonhaku epäonnistuu
         }
 
         // Virheenkäsittely: Jos KAIKKIEN maiden kohdalla epäonnistuttiin (esim GCS kokonaan alhaalla)
@@ -163,6 +174,7 @@ public class AviationDataService {
      * Palauttaa Point olion joka sisältää lentokentän koordinaatit
      * @param icao Lentokentän ICAO koodi jonka perusteella se löydetään
      * @return Palauttaa Point olion joka sisältää kyseisen kentän koordinaatit
+     * TODO: Onko redundanttia käsitellä lentokenttää sekä feature ettå point oliona?
      */
     public Point etsiLentokentta(String icao) {
         if (icao == null || icao.trim().isEmpty()) {
@@ -170,7 +182,7 @@ public class AviationDataService {
         }
         String etsittavaIcao = icao.trim().toUpperCase();
 
-        // 1. Kysytään suoraan AirportCachelta (package-private -näkyvyyden ansiosta voimme kutsua tätä)
+        // 1. Kysytään suoraan AirportCachelta
         Feature f = airportCache.haeIcaolla(etsittavaIcao);
 
         // 2. Tutkitaan tulos

@@ -30,7 +30,12 @@ public final class GeoMathUtils {
 
 
     /**
-     * Laskee kahden pisteen välisen etäisyyden merimaileina (Nautical Miles, NM).
+     * Metodi joka laskee kahden pisteen välisen etäisyyden merimaileina (Haversine-kaava).
+     * @param lat1 Pisteen 1 leveysaste
+     * @param lon1 Pisteen 1 pituusaste
+     * @param lat2 Pisteen 2 leveysaste
+     * @param lon2 Pisteen 2 pituusaste
+     * @return Palauttaa etäisyyden merimaileina
      */
     public static double haversineNm(double lat1, double lon1, double lat2, double lon2) {
         return haversineKm(lat1, lon1, lat2, lon2) / 1.852;
@@ -38,7 +43,12 @@ public final class GeoMathUtils {
 
 
     /**
-     * Siirtää annettua koordinaattia X kilometriä tiettyyn suuntaan.
+     * Metodi joka siirtää koordinaattia tietyn etäisyyden ja suunnan verran.
+     * @param lat Pisteen leveysaste
+     * @param lon Pisteen pituusaste
+     * @param etaisyysKm Etäisyys kilometreinä
+     * @param suuntaRad Suunta radiaaneina
+     * @return Palauttaa siirretyn  (uuden) pisteen (Point olio)
      */
     public static Point siirraKoordinaattia(double lat, double lon, double etaisyysKm, double suuntaRad) {
         double phi1 = Math.toRadians(lat);
@@ -55,6 +65,14 @@ public final class GeoMathUtils {
     }
 
 
+    /**
+     * Metodi joka laskee kahden pisteen välisen suunnan radiaaneina (-π, π).
+     * @param lat1 Pisteen 1 leveysaste
+     * @param lon1 Pisteen 1 pituusaste
+     * @param lat2 Pisteen 2 leveysaste
+     * @param lon2 Pisteen 2 pituusaste
+     * @return Palauttaa suunnan radiaaneina (-π, π)
+     */
     public static double laskeSuuntaRad(double lat1, double lon1, double lat2, double lon2) {
         double phi1 = Math.toRadians(lat1);
         double phi2 = Math.toRadians(lat2);

@@ -23,6 +23,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Singleton joka hoitaa NOTAMien haun ja suodatuksen lennonsuunnittelua varten
+ * NOTAMit haetaan Autorouterin API:sta ja suodatetaan reitin läheltä.
+ */
 @Service
 public class NotamService {
 
@@ -132,6 +136,7 @@ public class NotamService {
 
     /**
      * Metodi joka lukee Autorouterin NOTAM-API:n rivit ja rakentaa Notam-oliot
+     * Lisöä notam oliot parametrina tuleaan listaan
      * @param rows JsonNode joka sisältää (raat) NOTAM-rivit
      * @param notamit Lista johon valmiit, parsitut Notam-oliot lisätään
      * @param lahtoIcao Lähtökentän ICAO-koodi

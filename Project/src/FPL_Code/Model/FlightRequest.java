@@ -2,7 +2,9 @@ package FPL_Code.Model;
 
 
 /**
- *
+ * Puhdas tietomalli joka sisöltää kaikki lentopyynnön tiedot (eli tiedot jotka käyttäjä on syöttänyt web sivun kysely lomakkeelle).
+ * Käytetään lentopyynnön vastaanottamiseen ja käsittelyyn.
+ * Tämä luokka ei sisällä reititykseen liittyvää logiikkaa, vaan ainoastaan tietomallin.
  */
 public class FlightRequest {
 

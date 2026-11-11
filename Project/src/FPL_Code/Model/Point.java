@@ -5,6 +5,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * Puhdas tietomalli reittipisteille
+ * Ei sisällä hakemista, laskentaa tms. logiikkaa
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Point {
 

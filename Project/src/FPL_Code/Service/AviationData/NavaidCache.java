@@ -6,13 +6,18 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * PACKAGE-PRIVATE CACHE: Vain AviationDataService voi käyttää tätä!
+ * Säilyttää kaikki maailman (tai valitut softan hakemat) navaidit valmiiksi esikarsitussa muodossa.
+ */
 @Component
 class NavaidCache {
 
     private final List<Feature> navaidit = new ArrayList<>();
 
     /**
-     * Metodi joka karsii Navaidilta (Feature olio) turhat tiedot pois
+     * Metodi joka karsii Navaideilta (Feature olio) turhat tiedot pois
+     * Lisää kyseisen erän karsituna cacheen
      * @param raakaDataEra Karsimaton Feature lista joka sisältää tietyn erän Navaideja
      */
     void lisaaJaKarsiNavaidit(List<Feature> raakaDataEra) {

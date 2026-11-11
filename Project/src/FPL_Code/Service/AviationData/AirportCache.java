@@ -15,11 +15,15 @@ import java.util.Map;
 @Component
 class AirportCache {
 
+    // Lentokentät säilytetään kahdessa muodossa:
+    // 1) Map jossa avaimena ICAO koodi ja arvona Feature olio. Tämä mahdollistaa nopean haun ICAO koodilla.
+    // 2) List jossa kaikki lentokentät.
+    // TODO: Rendundanttia?
     private final Map<String, Feature> lentokentatMap = new HashMap<>();
     private final List<Feature> lentokentat = new ArrayList<>();
 
     /**
-     * Metodi joka karsii Lentokentältä (Feature olio) turhat tiedot pois
+     * Metodi joka karsii Lentokentiltä (Feature olio) turhat tiedot pois ja lisää ne cacheen
      * @param raakaDataEra Karsimaton Feature lista joka sisältää tietyn erän Lentokenttiä
      */
     void lisaaJaKarsiLentokentat(List<Feature> raakaDataEra) {
@@ -43,6 +47,12 @@ class AirportCache {
     }
 
 
+    /**
+     * Metodi joka hakee lentokentän (Feature olio) kentän ICAO koodilla.
+     * Jos ei kenttää löydy niin palauttaa null
+     * @param icao Kentän kansainvälinen ICAO koodi (esim. EFHK)
+     * @return Palauttaa ICAO koodia vastaavan lentokentän (Feature olio) jos sellainen löytyy, muuten null
+     */
     Feature haeIcaolla(String icao) {
         return lentokentatMap.get(icao.toUpperCase());
     }

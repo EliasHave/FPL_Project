@@ -35,8 +35,10 @@ public class FlightPlanningService {
     }
 
     /**
-     * TÄMÄ ON SOVELLUKSEN SYDÄN. Koko lennonsuunnittelun aikajana.
-     * Tämä suoritetaan alusta loppuun sille yhdelle tietylle käyttäjälle omassa säikeessään.
+     * Metodi joka luo lentosuunnitelman annetun FlightRequest olion perusteella
+     * Toimii koko lennonsuunnitteluprosessin "koordinaattorina" käskyttäen apuluokkia oikeassa järjestyksessä
+     * @param request Lentopyyntö (FlightRequest olio), jonka tietoihin perustuen suunnitelma luodaan
+     * @return Luotu lentosuunnitelma HTML-muodossa (String)
      */
     public String luoSuunnitelma(FlightRequest request) {
 
@@ -77,7 +79,7 @@ public class FlightPlanningService {
         List<String> firKoodit = spatialService.selvitaReitinFirKoodit(kaikkiIlmatilat, lahtoPiste, kohdePiste);
 
         // NotamService hoitaa loput: Se hakee Lähtö, Kohde ja FIR -notamit yhdellä API-kutsulla,
-        // lukee FIR-notamien Q-rivit ja heittää roskiin ne, jotka eivät osu meidän lahtoPiste->kohdePiste -reitille!
+        // lukee FIR-notamien Q-rivit ja heittää roskiin ne, jotka eivät osu  lahtoPiste -> kohdePiste -reitille!
         List<Notam> relevantitNotamit = notamService.haeJaSuodataNotamit(
                 lahtoPiste.getPointName(),
                 kohdePiste.getPointName(),
@@ -87,7 +89,7 @@ public class FlightPlanningService {
         );
 
         // --- ASKEL 5: PAKETOINTI TEKOÄLYLLE ---
-        // Kaikki kerätty data sullotaan DTO_Boss -laatikkoon
+        // Kaikki kerätty data sullotaan DTO_Boss olioon
         DTO_Boss aiPaketti = new DTO_Boss(
                 olennaisetIlmatilat,
                 olennaisetLentokentat,

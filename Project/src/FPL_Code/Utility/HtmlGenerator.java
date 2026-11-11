@@ -25,6 +25,7 @@ public final class HtmlGenerator {
         throw new UnsupportedOperationException("Utility class");
     }
 
+
     /**
      * Ottaa sisään kaiken käsitellyn datan ja palauttaa valmiin HTML-merkkijonon selaimelle.
      */
@@ -92,6 +93,15 @@ public final class HtmlGenerator {
     // PRIVATE APUMETODIT (Eristää purkulogiikan pois päämetodista)
     // ====================================================================================
 
+
+    /**
+     * Suodattaa ja muotoilee sääpisteet selkeälukuiseksi tekstiksi HTML-raporttia varten.
+     * Jäsentää tuulen puuskineen, näkyvyyden ja pilvisyyden ilmailutekniseen muotoon
+     * ja liittää mukaan alkuperäisen raa'an METAR-sanoman, jos se on saatavilla.
+     * @param saat   Lista kaikista haetuista sääpisteistä (lähtö, reitti, määränpää).
+     * @param tyyppi Suodatettavan sääpisteen tyyppi (esim. DEPARTURE tai DESTINATION).
+     * @return Muotoiltu monirivinen teksti, tai oletusilmoitus jos kyseisen tyypin dataa ei löydy.
+     */
     private static String muotoileSaa(List<WeatherSamplePoint> saat, WeatherSamplePoint.PointType tyyppi) {
         if (saat == null || saat.isEmpty()) return "Ei säätietoja.";
 
@@ -134,6 +144,13 @@ public final class HtmlGenerator {
                 .collect(Collectors.joining("\n-------------------\n\n"));
     }
 
+
+    /**
+     * Poimii ja yhdistää reitille osuvat NOTAM-tiedotteet tyypin perusteella.
+     * @param notamit Lista kaikista avaruudellisesti suodatetuista NOTAMeista.
+     * @param tyyppi  Haluttu NOTAM-tyyppi (esim. DEPARTURE, EN_ROUTE, DESTINATION).
+     * @return Raakatekstit yhdistettynä rivinvaihdoilla, tai ilmoitus tyhjästä tuloksesta.
+     */
     private static String muotoileNotamit(List<Notam> notamit, Notam.NotamType tyyppi) {
         if (notamit == null || notamit.isEmpty()) return "Ei NOTAMeja.";
 
@@ -145,6 +162,13 @@ public final class HtmlGenerator {
         return tulos.isEmpty() ? "Ei merkittäviä NOTAMeja tälle alueelle." : tulos;
     }
 
+
+    /**
+     * Kokoaa ilma-aluksen suorituskyky-, paino- ja laitetiedot yhtenäiseksi tekstilohkoksi.
+     * Käyttää apumetodia (tarkistaString) estääkseen "null"-arvojen tulostumisen raporttiin.
+     * @param kone Ilma-alusolio, joka sisältää käyttäjän syöttämät ja lasketut arvot.
+     * @return Raporttivalmis, lohkoihin jaettu tekstiesitys koneen tiedoista.
+     */
     private static String muotoileKone(Aircraft kone) {
         if (kone == null) return "Ei konetietoja.";
 
@@ -178,6 +202,12 @@ public final class HtmlGenerator {
                 "Radio: " + tarkistaString(kone.getRadio());
     }
 
+
+    /**
+     * Kokoaa lennon päällikön (PIC) henkilö- ja pätevyystiedot esitysmuotoon.
+     * @param pilot Pilotti-olio.
+     * @return Raporttivalmis tekstiesitys pilotin tiedoista.
+     */
     private static String muotoilePilotti(Pilot pilot) {
         if (pilot == null) return "Ei pilottitietoja.";
 
@@ -192,10 +222,19 @@ public final class HtmlGenerator {
                 "Kokonaislentoaika: " + pilot.getKokemus() + " h";
     }
 
+
     private static String tarkistaString(String str) {
         return (str != null && !str.trim().isEmpty()) ? str : "-";
     }
 
+
+    /**
+     * Generoi reittipisteistä JavaScript-taulukon Leaflet.js-karttamoottoria varten.
+     * HUOM: Pakottaa Locale.US-muotoilun, jotta koordinaattien desimaalierottimena
+     * pysyy piste (.) eikä lokaali pilkku (,). Pilkku rikkoisi JavaScriptin taulukon syntaksin.
+     * @param pisteet Lista lennon reittipisteistä.
+     * @return Injektoitava JavaScript-koodilohko reittipisteistä(esim. "const points = [ ... ];").
+     */
     private static String muotoileJsPisteet(List<Point> pisteet) {
         if (pisteet == null || pisteet.isEmpty()) return "const points = [];";
 
@@ -208,6 +247,14 @@ public final class HtmlGenerator {
         return js.toString();
     }
 
+
+    /**
+     * Muuntaa Javan Feature-oliot aidoksi GeoJSON-merkkijonoksi kartan dynaamista piirtämistä varten.
+     * Jos serialisointi epäonnistuu, metodi palauttaa tyhjän mutta syntaktisesti validin
+     * GeoJSON FeatureCollection -rakenteen, jotta frontendin renderöinti ei kaadu.
+     * @param features Lista spatiaalisia olioita (esim. ilmatilat, kentät, navaidit).
+     * @return Validissa GeoJSON-muodossa oleva JSON-merkkijono.
+     */
     private static String listToGeoJson(List<Feature> features) {
         if (features == null || features.isEmpty()) {
             return "{\"type\":\"FeatureCollection\",\"features\":[]}";

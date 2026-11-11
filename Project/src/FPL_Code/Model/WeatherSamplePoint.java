@@ -7,6 +7,7 @@ import java.util.Map;
  * UNIFORMAALINEN SÄÄPISTE
  * Säilyttää sään täsmälleen samassa muodossa riippumatta siitä,
  * haettiinko se METARista vai OpenMeteo-ennusteesta.
+ * Voidaan käyttää kuvaamaan lentokenttien säätä tai reittipisteiden säätä (jossa on monia korkeustasoja).
  */
 public class WeatherSamplePoint {
 

@@ -1,6 +1,9 @@
 package FPL_Code.Model;
 
-
+/**
+ * Puhdas tietoluokka joka mallintaa lentäjää
+ * Ei sisällä mitään laskentaa tms
+ */
 public class Pilot {
 
     String nimi;

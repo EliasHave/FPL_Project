@@ -1,8 +1,8 @@
 package FPL_Code.Model;
 
 /**
- * luokka jossa kerätään kaikki mahdollinen tieto lentokoneesta jotta se voidaan käsitellä FlightPlanerin toimesta
- * Tallennetaan tehdyt koneet listaan tai taulukkoon yms jotta niitä voitaisiin jatkossa etsiä helposti rekisterin perusteella
+ * Puhdas tietoluokka joka mallintaa lentokonetta.
+ * Tietoja käytetään reittisuunnitelman luomisessa ja lentosuunnitelman tulostuksessa.
  */
 public class Aircraft {
 

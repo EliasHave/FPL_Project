@@ -9,14 +9,21 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Feature on GeoJSON-standardin mukainen olio, joka sisältää geometrian ja ominaisuudet (properties).
+ * Tämä luokka on tarkoitettu käytettäväksi ilmailudatan käsittelyssä
+ * Esimerkiksi lentokenttien, ilmatilojen ja navaidien tietojen tallentamiseen ja esittämiseen
+ */
 public class Feature {
     public JsonNode geometry;
     public JsonNode properties;
+
 
     public Feature(JsonNode geometry, JsonNode properties) {
         this.geometry = geometry;
         this.properties = properties;
     }
+
 
     /**
      * Pakottaa Jacksonin tulostamaan {"type": "Feature"} Leaflet-karttaa varten.
@@ -26,9 +33,11 @@ public class Feature {
         return "Feature";
     }
 
+
     /**
-     * karsii parametrina tulevasta fetaure (ilmatila) oliosta turha kentät pois ja palauttaa karsitun feature olion
-     * @return palauttaa uuden feature olion joka on karisittu veriso alkuperäisestä
+     * Karsii ilmatilan Feature-oliosta pois sovelluksen kannalta epäolennaiset tiedot ja palauttaa uuden Feature-olion.
+     * Uudella Feature (Ilmatila) oliolla on sama geometria mutta karsitut properties kentät
+     * @return palauttaa uuden karsitun Feature-olion
      */
     public Feature karsiIlmatilanProperties() {
         ObjectMapper mapper = new ObjectMapper();
@@ -52,7 +61,7 @@ public class Feature {
             props.put("byNotam", true);
         }
 
-        // Aukioloajat (pidä sama logiikka)
+        // Aukioloajat (jos mikään päivä ei poikkea normaalista, eli koko ajan auki, niin merkataan hoursOfOperation = "24/7")
         JsonNode hours = alkuperainen.properties.path("hoursOfOperation").path("operatingHours");
         if (hours.isArray()) {
             boolean kaikkiStandardia = true;
@@ -70,7 +79,7 @@ public class Feature {
 
             if (kaikkiStandardia) {
                 props.put("hoursOfOperation", "24/7");
-            } else {
+            } else { // Jos on poikkeavia aikioloaikoja niin merkataan ne tarkasti
                 ArrayNode slimmedHours = mapper.createArrayNode();
                 for (JsonNode h : hours) {
                     ObjectNode d = mapper.createObjectNode();
@@ -92,16 +101,25 @@ public class Feature {
         return new Feature(alkuperainen.geometry, props);
     }
 
+
+    /**
+     * Jäsentää ja yhdenmukaistaa korkeustiedot uuteen JSON-objektiin.
+     * Säilyttää yksikön (unit) tarkoituksella alkuperäisenä numerokoodina,
+     * jotta frontendin karttamoottori voi tulkita sen dynaamisesti oikein.
+     * @param korkeus Raaka JsonNode-olio, jonka odotetaan sisältävän kentät "value" ja "unit".
+     * @return Uusi ObjectNode, jossa on turvallisesti tyyppimuunnetut kokonaisluvut. Puuttuvat kentät korvataan arvolla -1.
+     */
     private static ObjectNode muodostaKorkeusNode(JsonNode korkeus) {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode node = mapper.createObjectNode();
 
-        // Säilytä molemmat numeroina
+        // Säilytetään numerona, jotta frontendin sanakirja (typeColorMap/units) osaa mapata sen tekstiksi
         node.put("value", korkeus.path("value").asInt(-1));
-        node.put("unit", korkeus.path("unit").asInt(-1)); // SÄILYTÄ NUMERONA!
+        node.put("unit", korkeus.path("unit").asInt(-1));
 
         return node;
     }
+
 
     /**
      * Karsii lentokenttä-Featuresta pois tekoälyn kannalta epäolennaiset tiedot ja palauttaa uuden Feature-olion.
@@ -115,7 +133,7 @@ public class Feature {
         slimProps.put("name", alkuperainen.properties.path("name").asText(""));
         slimProps.put("icaoCode", alkuperainen.properties.path("icaoCode").asText(""));
 
-        // Lentokentän tyyppi selkokielellä
+        // Lentokentän tyyppi selkokielellä (openaip dokumentaatio=https://docs.openaip.net/#/Airports/get_airports__id_)
         int kenttaTyyppi = alkuperainen.properties.path("type").asInt(-1);
         String kenttaTyyppiNimi = switch (kenttaTyyppi) {
             case 0 -> "Airport (civil/military)";
@@ -204,15 +222,25 @@ public class Feature {
                 r.put("designator", rw.path("designator").asText());
                 r.put("heading", rw.path("trueHeading").asInt());
 
-                // Pinta (yksinkertaistettu)
+                // Kiitotien pinta
                 int materialCode = rw.path("surface").path("mainComposite").asInt(-1);
                 String pinta = switch (materialCode) {
                     case 0 -> "asfaltti";
                     case 1 -> "betoni";
                     case 2 -> "nurmi";
-                    case 5 -> "sora";
-                    case 12 -> "päällystetty";
-                    default -> "tuntematon";
+                    case 3 -> "hiekka";
+                    case 4 -> "vesi";
+                    case 5 -> "bitumi/maaasfaltti";
+                    case 6 -> "tiili";
+                    case 7 -> "sepeli/makadami";
+                    case 8 -> "kivi";
+                    case 12 -> "sora";
+                    case 13 -> "maa";
+                    case 14 -> "jää";
+                    case 15 -> "lumi";
+                    case 20 -> "puu";
+                    case 22 -> "tuntematon";
+                    default -> "tuntematon"; // Katapulttimatot (18) ja muut erikoisuudet putoavat tänne
                 };
                 r.put("surface", pinta);
 
@@ -242,10 +270,10 @@ public class Feature {
         return new Feature(alkuperainen.geometry, slimProps);
     }
 
+
     /**
-     * aliohjelma joka karsii navaidien properties osiosta turhat tiedot pois
-     *
-     * @return palauttaa uuden karsitun feature olion
+     * Metodi joka karsii navaidin (Feature olio) ominaisuudet pois epäolennaisista tiedoista ja palauttaa uuden Feature olion.
+     * @return Palauttaa uuden Feature olion joka sisältää vain olennaiset tiedot navaidista
      */
     public Feature karsiNavaidinProperties() {
         ObjectMapper mapper = new ObjectMapper();

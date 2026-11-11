@@ -39,7 +39,7 @@ public class RouteWeatherService {
      * @param lahto Point olio joka sisältää koordinaatit. Tätä käytetään reitin lähtöpisteenä
      * @param kohde Point olio joka sisältää koordinaatit. Tätä käytetään reitin päätepisteenä
      * @param lahtoAika Lähtöaika joka on utc vyöhykkeinen ja jota käytetään reitin ajastamiseen. Lähtöpisteessä ollaan tähän aikaan ja matka alkaa
-     * @param koneenNopeus koneen nopeus solmuissa. Tätä käytetään laskemaan aika arvioita eri paikkoihin jotta sää osataan ennustaa oikeaan aikaan
+     * @param koneenNopeus Koneen nopeus solmuissa. Tätä käytetään laskemaan aika arvioita eri paikkoihin jotta sää osataan ennustaa oikeaan aikaan
      * @return Palauttaa listan WeatherSamplePoint olioita jotka sisältää säätietoja reittipistessä
      */
     public List<WeatherSamplePoint> kartoitaReitinSaa(Point lahto, Point kohde, String lahtoAika, int koneenNopeus) {
@@ -192,6 +192,7 @@ public class RouteWeatherService {
         return piste;
     }
 
+
     /**
      * Metodi joka parsii METAR merkkijono ja täyttää WeatherSamplePoint olion kentät sen perusteella.
      * @param rivi RAAKA METAR merkkijono (esim. "METAR EFHK 121200Z 24012KT 9999 FEW025 15/12 Q1013 NOSIG")
@@ -266,7 +267,7 @@ public class RouteWeatherService {
 
 
     /**
-     * Hakee OpenMeteo APIsta säätiedot kyseiselle pisteelle ja ajankohdalle.
+     * Hakee OpenMeteo APIsta säätiedot (ennuste) kyseiselle pisteelle ja ajankohdalle.
      * Palauttaa WeatherSamplePoint olion joka sisältää säätiedot.
      * @param nimi Sääpisteen nimi (esim. ICAO tai "WP 1")
      * @param lat latitude koordinaatti josta sää haetaan

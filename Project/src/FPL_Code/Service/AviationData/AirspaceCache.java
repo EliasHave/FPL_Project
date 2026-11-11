@@ -6,14 +6,19 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+
+/**
+ * PACKAGE-PRIVATE CACHE: Vain AviationDataService voi käyttää tätä!
+ * Säilyttää kaikki maailman (tai valitut softan hakemat) ilmatilat
+ */
 @Component
 class AirspaceCache {
 
     private final List<Feature> ilmatilat = new ArrayList<>();
 
-
     /**
-     * Metodi joka karsii ilmatilalta (Feature olio) turhat tiedot pois
+     * Metodi joka karsii ilmatiloilta (Feature olio) turhat tiedot pois.
+     * Karsitut ilmatilat lisätään cacheen
      * @param raakaDataEra Karsimaton Feature lista joka sisältää tietyn erän ilmatiloja
      */
     void lisaaJaKarsiIlmatilat(List<Feature> raakaDataEra) {

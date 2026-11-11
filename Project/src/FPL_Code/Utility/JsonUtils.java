@@ -17,8 +17,11 @@ public final class JsonUtils {
         throw new UnsupportedOperationException("Utility class");
     }
 
+
     /**
-     * Luo tekoälylle menevän JSON-paketin kerätystä datasta
+     * Rakentaa AI-promptin JSON-muodossa DTO_Boss-olion tiedoista.
+     * @param dtoBossData DTO_Boss-olio, joka sisältää lennon suunnitteluun liittyvät tiedot.
+     * @return JSON-merkkijono (String), joka voidaan syöttää AI:lle promptina.
      */
     public static String rakennaAiPromptJson(DTO_Boss dtoBossData) {
         ObjectNode root = mapper.createObjectNode();
@@ -49,10 +52,10 @@ public final class JsonUtils {
 
     /**
      * Muuttaa listan Feature-olioita yhtenäiseksi GeoJSON-stringiksi.
-     * Korvaa FlightPlanner.kirjoitaGeoJson() -metodin[cite: 1].
+     * Korvaa FlightPlanner.kirjoitaGeoJson() -metodin.
      */
     public static String rakennaGeoJsonString(java.util.List<Object> features) {
-        // TÄNNE TULEE KOODI: GeoJSON feature collectionin kokoaminen[cite: 1]
+        // TÄNNE TULEE KOODI: GeoJSON feature collectionin kokoaminen
         return "{\"type\":\"FeatureCollection\",\"features\":[]}";
     }
 }

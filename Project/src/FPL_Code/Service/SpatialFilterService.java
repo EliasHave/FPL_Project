@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Luokka joka tarjoaa metodit joilla suodataan geometrisesti eri feature olioita
+ */
 @Service
 public class SpatialFilterService {
 
@@ -30,7 +32,7 @@ public class SpatialFilterService {
     public List<Feature> suodataReitinLahelta(List<Feature> kaikkiFeaturet, Point lahtoPiste, Point kohdePiste, double puskuriKm) {
         List<Feature> olennaiset = new ArrayList<>();
 
-        // Luodaan JTS-työkalut metodin sisällä, jotta luokka pysyy täysin lankaturvallisena (Thread-Safe)
+        // Luodaan JTS-työkalut metodin sisällä, jotta luokka pysyy täysin lankaturvallisena
         GeometryFactory factory = new GeometryFactory();
         GeoJsonReader reader = new GeoJsonReader(factory);
 
@@ -62,6 +64,7 @@ public class SpatialFilterService {
                     }
                 } catch (Exception e) {
                     // Jos yksittäisen ilmatilan GeoJSON on viallinen, ohitetaan se vähin äänin
+                    // TODO: Parempi virheenkäsittely
                 }
             }
         } catch (Exception e) {
